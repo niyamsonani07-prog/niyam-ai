@@ -1,1 +1,153 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niyam AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #10131c;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 22px;
+  background: #191e2b;
+  text-align: center;
+}
+header h2 { margin: 0; color: #8daaff; }
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 18px;
+}
+#chat {
+  height: 55vh;
+  overflow-y: auto;
+  padding: 12px;
+  background: #191e2b;
+  border-radius: 14px;
+}
+.message {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.user { background: #304a80; margin-left: 35px; }
+.bot { background: #292f40; margin-right: 35px; }
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #444b5d;
+  background: #202636;
+  color: white;
+}
+button {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #718eff;
+  color: white;
+  font-weight: bold;
+}
+.small {
+  color: #b8c0d2;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 14px;
+}
+</style>
+</head>
+<body>
+<header>
+  <h2>✦ NIYAM AI</h2>
+  <p>Your Personal Assistant</p>
+</header>
+
+<main>
+  <div id="chat">
+    <div class="message bot">
+      Hello! I am Niyam AI.
+
+      Try asking:
+      - What can you do?
+      - Give me a study tip.
+      - Help me plan my day.
+    </div>
+  </div>
+
+  <div class="controls">
+    <input id="question"
+      placeholder="Ask me something..."
+      onkeydown="if(event.key==='Enter') sendMessage()">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <p class="small">
+    Niyam AI • Your personal assistant prototype
+  </p>
+</main>
+
+<script>
+function reply(message) {
+  const q = message.toLowerCase();
+
+  if (q.includes("hello") || q.includes("hi")) {
+    return "Hello! How can I help you today?";
+  }
+
+  if (q.includes("what can you do")) {
+    return "I can help with basic questions, study planning and daily tasks. More features are coming!";
+  }
+
+  if (q.includes("study")) {
+    return "Study tip: Choose one topic, study it carefully, then solve questions to check your understanding.";
+  }
+
+  if (q.includes("plan") || q.includes("day")) {
+    return "Start by listing your important tasks. Give priority to homework, Maths, Physics and Chemistry, and remember to take breaks.";
+  }
+
+  if (q.includes("name")) {
+    return "My name is Niyam AI.";
+  }
+
+  return "I am still learning! Try asking about studying, planning your day or my features.";
+}
+
+function sendMessage() {
+  const input = document.getElementById("question");
+  const chat = document.getElementById("chat");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const user = document.createElement("div");
+  user.className = "message user";
+  user.textContent = message;
+  chat.appendChild(user);
+
+  const bot = document.createElement("div");
+  bot.className = "message bot";
+  bot.textContent = reply(message);
+  chat.appendChild(bot);
+
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
+
