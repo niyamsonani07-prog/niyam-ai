@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Niyam AI</title>
+<title>NIYAM AI</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -37,6 +37,7 @@ main {
   border-radius: 12px;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .user { background: #304a80; margin-left: 35px; }
 .bot { background: #292f40; margin-right: 35px; }
@@ -62,6 +63,7 @@ button {
   color: white;
   font-weight: bold;
 }
+button:disabled { opacity: 0.5; }
 .small {
   color: #b8c0d2;
   font-size: 13px;
@@ -71,6 +73,7 @@ button {
 </style>
 </head>
 <body>
+
 <header>
   <h2>✦ NIYAM AI</h2>
   <p>Your Personal Assistant</p>
@@ -81,10 +84,7 @@ button {
     <div class="message bot">
       Hello! I am Niyam AI.
 
-      Try asking:
-      - What can you do?
-      - Give me a study tip.
-      - Help me plan my day.
+      Your AI brain is connected. Ask me anything!
     </div>
   </div>
 
@@ -92,62 +92,76 @@ button {
     <input id="question"
       placeholder="Ask me something..."
       onkeydown="if(event.key==='Enter') sendMessage()">
-    <button onclick="sendMessage()">Send</button>
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
   </div>
 
-  <p class="small">
-    Niyam AI • Your personal assistant prototype
-  </p>
+  <p class="small">NIYAM AI • Your personal assistant</p>
 </main>
 
 <script>
-function reply(message) {
-  const q = message.toLowerCase();
+const BACKEND_URL =
+  "https://niyam-ai-backend.dhruvisonani09.workers.dev";
 
-  if (q.includes("hello") || q.includes("hi")) {
-    return "Hello! How can I help you today?";
-  }
-
-  if (q.includes("what can you do")) {
-    return "I can help with basic questions, study planning and daily tasks. More features are coming!";
-  }
-
-  if (q.includes("study")) {
-    return "Study tip: Choose one topic, study it carefully, then solve questions to check your understanding.";
-  }
-
-  if (q.includes("plan") || q.includes("day")) {
-    return "Start by listing your important tasks. Give priority to homework, Maths, Physics and Chemistry, and remember to take breaks.";
-  }
-
-  if (q.includes("name")) {
-    return "My name is Niyam AI.";
-  }
-
-  return "I am still learning! Try asking about studying, planning your day or my features.";
-}
-
-function sendMessage() {
-  const input = document.getElementById("question");
+function addMessage(text, type) {
   const chat = document.getElementById("chat");
-  const message = input.value.trim();
+  const message = document.createElement("div");
 
-  if (!message) return;
+  message.className = "message " + type;
+  message.textContent = text;
 
-  const user = document.createElement("div");
-  user.className = "message user";
-  user.textContent = message;
-  chat.appendChild(user);
-
-  const bot = document.createElement("div");
-  bot.className = "message bot";
-  bot.textContent = reply(message);
-  chat.appendChild(bot);
-
-  input.value = "";
+  chat.appendChild(message);
   chat.scrollTop = chat.scrollHeight;
 }
+
+async function sendMessage() {
+  const input = document.getElementById("question");
+  const button = document.getElementById("sendBtn");
+  const message = input.value.trim();
+
+  if (!message || button.disabled) return;
+
+  addMessage(message, "user");
+  input.value = "";
+  button.disabled = true;
+  button.textContent = "Thinking...";
+
+  const loading = document.createElement("div");
+  loading.className = "message bot";
+  loading.textContent = "NIYAM AI is thinking...";
+  document.getElementById("chat").appendChild(loading);
+
+  try {
+    const response = await fetch(BACKEND_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
+
+    const data = await response.json();
+    loading.remove();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error");
+    }
+
+    addMessage(data.reply || "No reply received.", "bot");
+
+  } catch (error) {
+    loading.remove();
+    addMessage(
+      "Connection error: " + error.message,
+      "bot"
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Send";
+  }
+}
 </script>
+
 </body>
 </html>
-
